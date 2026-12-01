@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Al Fareej media relay</title></head>
+<body style="font:14px sans-serif;padding:12px">starting…
+<script>
+// Hands the App Store media files (same-origin here) to the App Store Connect page that opened this one.
+// The list comes in the URL hash: [{ url, name, type }].
+(async () => {
+  const list = JSON.parse(decodeURIComponent(location.hash.slice(1) || '[]'));
+  const out = [];
+  for (const f of list) {
+    const r = await fetch(f.url, { cache: 'no-store' });
+    out.push({ name: f.name, type: f.type, blob: await r.blob() });
+    document.body.textContent = 'fetched ' + out.length + ' / ' + list.length;
+  }
+  const to = window.opener || (window.parent !== window ? window.parent : null);
+  if (to) { to.postMessage({ fareejMedia: out }, 'https://appstoreconnect.apple.com'); document.body.textContent = 'sent ' + out.length + ' files'; }
+  else document.body.textContent = 'no opener';
+})();
+</script></body></html>
